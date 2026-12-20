@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Offline-first, no backend: all user data lives in localStorage via `src/hooks/use-planner.ts`. Why: the app must work with no internet and no accounts.
+- Scheduling logic is pure and lives in `src/lib/planner.ts`, covered by `src/test/planner.test.ts`. Why: the distribution rule is the product; keep it testable apart from UI.
+- The service worker comes from `vite-plugin-pwa` and is registered only by `src/lib/register-sw.ts`, which refuses dev, iframes and Lovable previews. Why: a worker in preview serves stale pages.
+- Fonts are self-hosted through `@fontsource/*` imports in `src/styles.css`, never remote links. Why: remote fonts fail offline.
