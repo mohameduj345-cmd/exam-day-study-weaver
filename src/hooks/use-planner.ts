@@ -8,6 +8,7 @@ import {
   type Subject,
 } from "@/lib/planner";
 import { carryOver, dayRecord, type DayRecord, type Exam, type PlanTask } from "@/lib/day-plan";
+import type { SavedPlan } from "@/lib/ai-plan";
 import type { City, MethodKey } from "@/lib/prayer";
 
 // The key keeps its first name so plans saved before the rename still open.
@@ -51,6 +52,8 @@ export interface PlannerState {
   history: Record<string, DayRecord>;
   /** Prayers marked as performed, per day. */
   prayers: Record<string, string[]>;
+  /** Last plan written by the assistant; kept so it can be read offline. */
+  aiPlan: SavedPlan | null;
   settings: Settings;
 }
 
@@ -95,6 +98,7 @@ function emptyState(): PlannerState {
     exams: [],
     history: {},
     prayers: {},
+    aiPlan: null,
     settings: DEFAULT_SETTINGS,
   };
 }
@@ -112,6 +116,7 @@ function load(): PlannerState {
       exams: parsed.exams ?? [],
       history: parsed.history ?? {},
       prayers: parsed.prayers ?? {},
+      aiPlan: parsed.aiPlan ?? null,
       settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
     });
   } catch {
@@ -270,6 +275,13 @@ export function usePlanner() {
     [update],
   );
 
+  const saveAiPlan = useCallback(
+    (plan: SavedPlan) => {
+      update((s) => ({ ...s, aiPlan: plan }));
+    },
+    [update],
+  );
+
   const updateSettings = useCallback(
     (patch: Partial<Settings>) => {
       update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
@@ -285,6 +297,7 @@ export function usePlanner() {
       tasks: [],
       exams: [],
       history: {},
+      aiPlan: null,
       day: freshDay([], s.day.date, {}),
     }));
   }, [update]);
@@ -300,6 +313,7 @@ export function usePlanner() {
     addExam,
     removeExam,
     togglePrayer,
+    saveAiPlan,
     updateSettings,
     clearAll,
   };

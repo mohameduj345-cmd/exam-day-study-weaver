@@ -31,7 +31,8 @@ use the editor.
 
 ## Project rules
 
-- Offline-first, no backend: all user data lives in localStorage via `src/hooks/use-planner.ts`. Why: the app must work with no internet and no accounts.
+- Offline-first, no database or accounts: all user data lives in localStorage via `src/hooks/use-planner.ts`. Why: the app must work with no internet and no accounts.
+- The only server feature is the AI study plan (`src/lib/ai-plan.functions.ts` → `ai-plan.server.ts`, Lovable AI Gateway SDK). Nothing else may depend on it, and its last result is saved in planner state. Why: the user asked for an AI plan; everything else must keep working offline.
 - Scheduling logic is pure and lives in `src/lib/planner.ts`, covered by `src/test/planner.test.ts`. Why: the distribution rule is the product; keep it testable apart from UI.
 - The service worker comes from `vite-plugin-pwa` and is registered only by `src/lib/register-sw.ts`, which refuses dev, iframes and Lovable previews. Why: a worker in preview serves stale pages.
 - Fonts are self-hosted through `@fontsource/*` imports in `src/styles.css`, never remote links. Why: remote fonts fail offline.

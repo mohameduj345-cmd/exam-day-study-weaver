@@ -9,6 +9,7 @@ import {
   GraduationCap,
   ListChecks,
   MoonStar,
+  Sparkles,
   WifiOff,
 } from "lucide-react";
 import {
@@ -23,6 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { AiPlanner } from "@/components/planner/AiPlanner";
 import { AlertSettings } from "@/components/planner/AlertSettings";
 import { CalendarView } from "@/components/planner/CalendarView";
 import { Diary } from "@/components/planner/Diary";
@@ -55,6 +57,7 @@ const DESCRIPTION =
 const TABS = [
   { key: "today", label: "اليوم", icon: ListChecks },
   { key: "subjects", label: "المواد", icon: BookOpenCheck },
+  { key: "ai", label: "المساعد", icon: Sparkles },
   { key: "calendar", label: "التقويم", icon: CalendarDays },
   { key: "prayer", label: "الصلاة", icon: MoonStar },
   { key: "diary", label: "مذكراتي", icon: BookLock },
@@ -104,7 +107,7 @@ function Index() {
         aria-label="أقسام حنين"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:static lg:mb-6 lg:rounded-2xl lg:border lg:p-1.5"
       >
-        <ul className="mx-auto grid max-w-xl grid-cols-6 lg:max-w-none lg:gap-1">
+        <ul className="mx-auto grid max-w-xl grid-cols-7 lg:max-w-none lg:gap-1">
           {TABS.map(({ key, label, icon: Icon }) => (
             <li key={key}>
               <Link
@@ -253,6 +256,23 @@ function Sections({ planner, state, tab }: { planner: Planner; state: PlannerSta
           onRemoveTask={planner.removeTask}
           onAddExam={planner.addExam}
           onRemoveExam={planner.removeExam}
+        />
+      </main>
+    );
+  }
+
+  if (tab === "ai") {
+    return (
+      <main>
+        <AiPlanner
+          today={today}
+          subjects={subjects}
+          quota={day.quota}
+          done={day.done}
+          exams={exams}
+          tasks={tasks}
+          saved={state.aiPlan}
+          onSave={planner.saveAiPlan}
         />
       </main>
     );

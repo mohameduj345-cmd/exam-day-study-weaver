@@ -102,3 +102,45 @@ describe("alerts", () => {
     expect(keys(9 * 60)).toEqual([]);
   });
 });
+
+import { buildPlanRequest } from "@/lib/ai-plan";
+
+describe("what the smart plan is built on", () => {
+  it("sends unfinished subjects with their exam date, upcoming exams and today's tasks only", () => {
+    const base = { difficulty: "hard" as const, deadline: "2026-12-22", time: "" };
+    const request = buildPlanRequest({
+      today: "2026-12-20",
+      now: "16:00",
+      availableTime: " من 4 إلى 10 ",
+      progress: "متأخر",
+      subjects: [
+        { ...base, id: "a", name: "فيزياء", total: 9, completed: 3 },
+        { ...base, id: "b", name: "أحياء", total: 4, completed: 4 },
+      ],
+      quota: { a: 2 },
+      done: { a: 1 },
+      exams: [
+        { id: "x", name: "كيمياء", date: "2026-12-19" },
+        { id: "y", name: "فيزياء", date: "2026-12-23" },
+      ],
+      tasks: [
+        { id: "t1", title: "واجب", date: "2026-12-20", time: "17:00", done: false, carried: false },
+        { id: "t2", title: "غداً", date: "2026-12-21", time: "09:00", done: false, carried: false },
+      ],
+    });
+    expect(request.subjects).toEqual([
+      {
+        name: "فيزياء",
+        remaining: 6,
+        difficulty: "hard",
+        examDate: "2026-12-23",
+        daysLeft: 3,
+        todayQuota: 2,
+        todayDone: 1,
+      },
+    ]);
+    expect(request.exams).toEqual([{ name: "فيزياء", date: "2026-12-23" }]);
+    expect(request.tasks).toEqual([{ title: "واجب", time: "17:00", done: false }]);
+    expect(request.availableTime).toBe("من 4 إلى 10");
+  });
+});
