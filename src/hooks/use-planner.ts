@@ -7,13 +7,51 @@ import {
   type Difficulty,
   type Subject,
 } from "@/lib/planner";
+import { carryOver, dayRecord, type DayRecord, type Exam, type PlanTask } from "@/lib/day-plan";
+import type { City, MethodKey } from "@/lib/prayer";
 
+// The key keeps its first name so plans saved before the rename still open.
 const STORAGE_KEY = "lahheq:v1";
+
+export interface Settings {
+  /** The user asked for device notifications. */
+  notify: boolean;
+  dailyTime: string;
+  taskAlerts: boolean;
+  prayerAlerts: boolean;
+  adhkarAlerts: boolean;
+  city: City | null;
+  method: MethodKey;
+}
+
+const DEFAULT_SETTINGS: Settings = {
+  notify: false,
+  dailyTime: "07:00",
+  taskAlerts: true,
+  prayerAlerts: true,
+  adhkarAlerts: true,
+  city: null,
+  method: "egyptian",
+};
+
+interface Day {
+  date: string;
+  quota: DayCounts;
+  done: DayCounts;
+}
 
 export interface PlannerState {
   subjects: Subject[];
   /** Today's frozen share, so ticking a lesson never reshuffles the day. */
-  day: { date: string; quota: DayCounts; done: DayCounts };
+  day: Day;
+  tasks: PlanTask[];
+  /** Exams added by hand; each subject also has its own. */
+  exams: Exam[];
+  /** How past days ended. */
+  history: Record<string, DayRecord>;
+  /** Prayers marked as performed, per day. */
+  prayers: Record<string, string[]>;
+  settings: Settings;
 }
 
 export interface SubjectInput {
@@ -23,32 +61,61 @@ export interface SubjectInput {
   difficulty: Difficulty;
   /** Days left before the exam, today included. */
   days: number;
+  time: string;
 }
 
-function withFreshQuota(subjects: Subject[], date: string, done: DayCounts): PlannerState {
+function freshDay(subjects: Subject[], date: string, done: DayCounts): Day {
   const kept: DayCounts = {};
   for (const s of subjects) {
     const n = done[s.id] ?? 0;
     if (n > 0) kept[s.id] = n;
   }
-  return { subjects, day: { date, done: kept, quota: buildQuota(subjects, date, kept) } };
+  return { date, done: kept, quota: buildQuota(subjects, date, kept) };
 }
 
+/** Closes the previous day: records how it ended and moves unfinished tasks to today. */
 function rollToToday(state: PlannerState): PlannerState {
   const today = toISO(new Date());
-  return state.day.date === today ? state : withFreshQuota(state.subjects, today, {});
+  const previous = state.day.date;
+  if (previous === today) return state;
+  const record = dayRecord(previous, state.day.quota, state.day.done, state.tasks);
+  return {
+    ...state,
+    history: record.total > 0 ? { ...state.history, [previous]: record } : state.history,
+    tasks: carryOver(state.tasks, today),
+    day: freshDay(state.subjects, today, {}),
+  };
+}
+
+function emptyState(): PlannerState {
+  return {
+    subjects: [],
+    day: freshDay([], toISO(new Date()), {}),
+    tasks: [],
+    exams: [],
+    history: {},
+    prayers: {},
+    settings: DEFAULT_SETTINGS,
+  };
 }
 
 function load(): PlannerState {
-  const empty = withFreshQuota([], toISO(new Date()), {});
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw) as PlannerState;
-    if (!Array.isArray(parsed.subjects) || !parsed.day) return empty;
-    return rollToToday(parsed);
+    if (!raw) return emptyState();
+    const parsed = JSON.parse(raw) as Partial<PlannerState>;
+    if (!Array.isArray(parsed.subjects) || !parsed.day) return emptyState();
+    return rollToToday({
+      subjects: parsed.subjects.map((s) => ({ ...s, time: s.time ?? "" })),
+      day: parsed.day,
+      tasks: parsed.tasks ?? [],
+      exams: parsed.exams ?? [],
+      history: parsed.history ?? {},
+      prayers: parsed.prayers ?? {},
+      settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
+    });
   } catch {
-    return empty;
+    return emptyState();
   }
 }
 
@@ -61,9 +128,11 @@ export function usePlanner() {
     const refresh = () => setState((s) => (s ? rollToToday(s) : s));
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
+    const timer = window.setInterval(refresh, 60_000);
     return () => {
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
+      window.clearInterval(timer);
     };
   }, []);
 
@@ -93,6 +162,7 @@ export function usePlanner() {
                     name: input.name,
                     difficulty: input.difficulty,
                     deadline,
+                    time: input.time,
                     total: x.completed + input.lessons,
                   }
                 : x,
@@ -106,9 +176,10 @@ export function usePlanner() {
                 completed: 0,
                 difficulty: input.difficulty,
                 deadline,
+                time: input.time,
               },
             ];
-        return withFreshQuota(subjects, s.day.date, s.day.done);
+        return { ...s, subjects, day: freshDay(subjects, s.day.date, s.day.done) };
       });
     },
     [update],
@@ -116,13 +187,10 @@ export function usePlanner() {
 
   const removeSubject = useCallback(
     (id: string) => {
-      update((s) =>
-        withFreshQuota(
-          s.subjects.filter((x) => x.id !== id),
-          s.day.date,
-          s.day.done,
-        ),
-      );
+      update((s) => {
+        const subjects = s.subjects.filter((x) => x.id !== id);
+        return { ...s, subjects, day: freshDay(subjects, s.day.date, s.day.done) };
+      });
     },
     [update],
   );
@@ -136,6 +204,7 @@ export function usePlanner() {
         const delta = next - (s.day.done[id] ?? 0);
         if (delta === 0) return s;
         return {
+          ...s,
           subjects: s.subjects.map((x) =>
             x.id === id ? { ...x, completed: x.completed + delta } : x,
           ),
@@ -146,9 +215,94 @@ export function usePlanner() {
     [update],
   );
 
+  const addTask = useCallback(
+    (title: string, time: string, date: string) => {
+      update((s) => ({
+        ...s,
+        tasks: [
+          ...s.tasks,
+          { id: crypto.randomUUID(), title, time, date, done: false, carried: false },
+        ],
+      }));
+    },
+    [update],
+  );
+
+  const toggleTask = useCallback(
+    (id: string) => {
+      update((s) => ({
+        ...s,
+        tasks: s.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),
+      }));
+    },
+    [update],
+  );
+
+  const removeTask = useCallback(
+    (id: string) => {
+      update((s) => ({ ...s, tasks: s.tasks.filter((t) => t.id !== id) }));
+    },
+    [update],
+  );
+
+  const addExam = useCallback(
+    (name: string, date: string) => {
+      update((s) => ({ ...s, exams: [...s.exams, { id: crypto.randomUUID(), name, date }] }));
+    },
+    [update],
+  );
+
+  const removeExam = useCallback(
+    (id: string) => {
+      update((s) => ({ ...s, exams: s.exams.filter((e) => e.id !== id) }));
+    },
+    [update],
+  );
+
+  const togglePrayer = useCallback(
+    (key: string) => {
+      update((s) => {
+        const today = s.prayers[s.day.date] ?? [];
+        const next = today.includes(key) ? today.filter((k) => k !== key) : [...today, key];
+        return { ...s, prayers: { ...s.prayers, [s.day.date]: next } };
+      });
+    },
+    [update],
+  );
+
+  const updateSettings = useCallback(
+    (patch: Partial<Settings>) => {
+      update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+    },
+    [update],
+  );
+
+  /** Removes subjects, tasks, exams and progress; prayer and alert settings stay. */
   const clearAll = useCallback(() => {
-    update((s) => withFreshQuota([], s.day.date, {}));
+    update((s) => ({
+      ...s,
+      subjects: [],
+      tasks: [],
+      exams: [],
+      history: {},
+      day: freshDay([], s.day.date, {}),
+    }));
   }, [update]);
 
-  return { state, saveSubject, removeSubject, setDoneToday, clearAll };
+  return {
+    state,
+    saveSubject,
+    removeSubject,
+    setDoneToday,
+    addTask,
+    toggleTask,
+    removeTask,
+    addExam,
+    removeExam,
+    togglePrayer,
+    updateSettings,
+    clearAll,
+  };
 }
+
+export type Planner = ReturnType<typeof usePlanner>;

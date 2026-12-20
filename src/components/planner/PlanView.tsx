@@ -10,6 +10,7 @@ import {
   type DayCounts,
   type Subject,
 } from "@/lib/planner";
+import { formatClockTime } from "@/lib/prayer";
 import { DIFFICULTY_DOT } from "./SubjectList";
 
 const dateFormat = new Intl.DateTimeFormat("ar-EG-u-nu-latn", {
@@ -53,7 +54,7 @@ export function PlanView({ subjects, day, onSetDone, afterToday }: Props) {
           <div>
             <p className="text-sm opacity-80">{dateFormat.format(fromISO(day.date))}</p>
             <h2 id="today-title" className="font-display text-3xl font-bold sm:text-4xl">
-              مهمّة اليوم
+              دروس اليوم
             </h2>
           </div>
           {quotaTotal > 0 && (
@@ -85,7 +86,10 @@ export function PlanView({ subjects, day, onSetDone, afterToday }: Props) {
                   <div className="flex items-center gap-2">
                     <span className={cn("size-2.5 shrink-0 rounded-full ring-2 ring-primary-foreground/70", DIFFICULTY_DOT[s.difficulty])} />
                     <h3 className="min-w-0 truncate text-lg font-bold">{s.name}</h3>
-                    <span className="shrink-0 text-sm opacity-75">{lessonsLabel(quota)}</span>
+                    <span className="shrink-0 text-sm opacity-75">
+                      {lessonsLabel(quota)}
+                      {s.time && ` · ${formatClockTime(s.time)}`}
+                    </span>
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {Array.from({ length: quota }, (_, i) => {
@@ -119,7 +123,7 @@ export function PlanView({ subjects, day, onSetDone, afterToday }: Props) {
         {quotaTotal > 0 && doneTotal === quotaTotal && (
           <p className="mt-6 flex items-center gap-2 rounded-xl bg-primary-foreground/10 p-3 text-sm font-medium">
             <PartyPopper className="size-5 shrink-0 text-gold" />
-            أحسنت! أنهيت نصيب اليوم كاملاً.
+            أحسنت! أنهيت دروس اليوم كاملة.
           </p>
         )}
       </section>

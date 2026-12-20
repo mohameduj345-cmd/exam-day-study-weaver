@@ -39,6 +39,7 @@ describe("today's share and the following days", () => {
     completed: 0,
     difficulty: "medium",
     deadline: "2026-12-22",
+    time: "",
   };
 
   it("covers all remaining lessons between today and the last day", () => {

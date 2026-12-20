@@ -11,6 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { registerAppServiceWorker } from "../lib/register-sw";
 
@@ -82,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "لَحِّق — منظّم التراكمات الدراسية" },
+      { title: "حنين — منظّم المذاكرة والتراكمات" },
       { name: "description", content: "وزّع دروسك المتراكمة على الأيام المتبقية قبل الامتحان. مجاني ويعمل بلا إنترنت." },
       { name: "theme-color", content: "#0b0b0c" },
-            { property: "og:title", content: "لَحِّق — منظّم التراكمات الدراسية" },
+            { property: "og:title", content: "حنين — منظّم المذاكرة والتراكمات" },
       { property: "og:description", content: "وزّع دروسك المتراكمة على الأيام المتبقية قبل الامتحان. مجاني ويعمل بلا إنترنت." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -130,6 +131,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <Toaster position="top-center" dir="rtl" theme="dark" />
     </QueryClientProvider>
   );
 }

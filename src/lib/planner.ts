@@ -15,6 +15,8 @@ export interface Subject {
   difficulty: Difficulty;
   /** Last study day (YYYY-MM-DD, local). */
   deadline: string;
+  /** Time of day (HH:MM) the subject is studied; "" when not set. */
+  time: string;
 }
 
 export interface Task {

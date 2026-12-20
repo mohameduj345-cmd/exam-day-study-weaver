@@ -34,7 +34,8 @@ export default defineConfig({
               urlPattern: ({ request, url }) =>
                 request.mode === "navigate" && !url.pathname.startsWith("/~oauth"),
               handler: "NetworkFirst",
-              options: { networkTimeoutSeconds: 4 },
+              // Tabs live in the query string; one cached page serves them all offline.
+              options: { networkTimeoutSeconds: 4, matchOptions: { ignoreSearch: true } },
             },
             {
               urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/assets/"),

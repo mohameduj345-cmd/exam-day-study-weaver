@@ -190,3 +190,24 @@
 @utility bg-silver {
   background-image: var(--gradient-silver);
 }
+
+/* Dark leather look of the diary's cover. */
+@utility book-cover {
+  background-image:
+    radial-gradient(oklch(1 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(160deg, oklch(0.24 0.004 250), oklch(0.13 0 0) 70%);
+  background-size:
+    6px 6px,
+    auto;
+}
+
+/* Ruled lines of a notebook page; matches a 2rem line height. */
+@utility paper-lines {
+  background-image: repeating-linear-gradient(
+    transparent 0,
+    transparent calc(2rem - 1px),
+    oklch(0.14 0 0 / 0.22) calc(2rem - 1px),
+    oklch(0.14 0 0 / 0.22) 2rem
+  );
+  background-attachment: local;
+}

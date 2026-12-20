@@ -25,6 +25,7 @@ export function SubjectForm({ editing, today, onSave, onCancelEdit }: Props) {
   const [lessons, setLessons] = useState("");
   const [days, setDays] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("medium");
+  const [time, setTime] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -33,6 +34,7 @@ export function SubjectForm({ editing, today, onSave, onCancelEdit }: Props) {
     setLessons(String(Math.max(1, editing.total - editing.completed)));
     setDays(String(Math.max(1, daysLeft(editing, today))));
     setDifficulty(editing.difficulty);
+    setTime(editing.time);
     setError("");
   }, [editing, today]);
 
@@ -46,7 +48,7 @@ export function SubjectForm({ editing, today, onSave, onCancelEdit }: Props) {
       return setError("عدد الدروس يجب أن يكون رقماً بين 1 و 500.");
     if (!Number.isInteger(dayCount) || dayCount < 1 || dayCount > 365)
       return setError("الأيام المتبقية يجب أن تكون رقماً بين 1 و 365.");
-    onSave({ name: cleanName, lessons: lessonCount, days: dayCount, difficulty }, editing?.id);
+    onSave({ name: cleanName, lessons: lessonCount, days: dayCount, difficulty, time }, editing?.id);
     setError("");
     setName("");
     setLessons("");
@@ -125,6 +127,16 @@ export function SubjectForm({ editing, today, onSave, onCancelEdit }: Props) {
               </button>
             ))}
           </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="subject-time">وقت مذاكرتها يومياً (اختياري)</Label>
+          <Input
+            id="subject-time"
+            type="time"
+            value={time}
+            onChange={(e) => setTime(e.target.value)}
+            className="h-11 w-36 bg-background"
+          />
         </div>
         {error && (
           <p role="alert" className="text-sm font-medium text-destructive">
