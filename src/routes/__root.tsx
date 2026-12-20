@@ -84,7 +84,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "لَحِّق — منظّم التراكمات الدراسية" },
       { name: "description", content: "وزّع دروسك المتراكمة على الأيام المتبقية قبل الامتحان. مجاني ويعمل بلا إنترنت." },
-      { name: "theme-color", content: "#1f5a4a" },
+      { name: "theme-color", content: "#0b0b0c" },
             { property: "og:title", content: "لَحِّق — منظّم التراكمات الدراسية" },
       { property: "og:description", content: "وزّع دروسك المتراكمة على الأيام المتبقية قبل الامتحان. مجاني ويعمل بلا إنترنت." },
       { property: "og:type", content: "website" },

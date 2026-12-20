@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { PlanView } from "@/components/planner/PlanView";
+import { PomodoroTimer } from "@/components/planner/PomodoroTimer";
 import { SubjectForm } from "@/components/planner/SubjectForm";
 import { SubjectList } from "@/components/planner/SubjectList";
 import { usePlanner } from "@/hooks/use-planner";
@@ -114,6 +115,7 @@ function Index() {
           </div>
 
           {subjects.length === 0 ? (
+            <div className="space-y-6">
             <section className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center sm:p-14">
               <BookOpenCheck className="mx-auto size-12 text-primary" />
               <h2 className="mt-4 font-display text-3xl font-bold">جدولك يبدأ من هنا</h2>
@@ -123,8 +125,15 @@ function Index() {
                 وقتاً أكبر.
               </p>
             </section>
+            <PomodoroTimer />
+            </div>
           ) : (
-            <PlanView subjects={subjects} day={state.day} onSetDone={setDoneToday} />
+            <PlanView
+              subjects={subjects}
+              day={state.day}
+              onSetDone={setDoneToday}
+              afterToday={<PomodoroTimer />}
+            />
           )}
         </main>
       )}

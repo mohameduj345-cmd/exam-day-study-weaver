@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Check, PartyPopper } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -22,12 +23,14 @@ function rangeLabel(from: number, count: number): string {
 }
 
 interface Props {
+  /** Shown between today's card and the following days. */
+  afterToday?: ReactNode;
   subjects: Subject[];
   day: { date: string; quota: DayCounts; done: DayCounts };
   onSetDone: (id: string, count: number) => void;
 }
 
-export function PlanView({ subjects, day, onSetDone }: Props) {
+export function PlanView({ subjects, day, onSetDone, afterToday }: Props) {
   const todaySubjects = subjects.filter((s) => (day.quota[s.id] ?? 0) > 0);
   const quotaTotal = todaySubjects.reduce((n, s) => n + (day.quota[s.id] ?? 0), 0);
   const doneTotal = todaySubjects.reduce((n, s) => n + (day.done[s.id] ?? 0), 0);
@@ -44,7 +47,7 @@ export function PlanView({ subjects, day, onSetDone }: Props) {
     <div className="space-y-6">
       <section
         aria-labelledby="today-title"
-        className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-paper sm:p-7"
+        className="rounded-2xl bg-primary bg-silver p-5 text-primary-foreground shadow-paper sm:p-7"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -80,7 +83,7 @@ export function PlanView({ subjects, day, onSetDone }: Props) {
               return (
                 <li key={s.id}>
                   <div className="flex items-center gap-2">
-                    <span className={cn("size-2.5 shrink-0 rounded-full ring-2 ring-primary-foreground/60", DIFFICULTY_DOT[s.difficulty])} />
+                    <span className={cn("size-2.5 shrink-0 rounded-full ring-2 ring-primary-foreground/70", DIFFICULTY_DOT[s.difficulty])} />
                     <h3 className="min-w-0 truncate text-lg font-bold">{s.name}</h3>
                     <span className="shrink-0 text-sm opacity-75">{lessonsLabel(quota)}</span>
                   </div>
@@ -120,6 +123,8 @@ export function PlanView({ subjects, day, onSetDone }: Props) {
           </p>
         )}
       </section>
+
+      {afterToday}
 
       <section aria-labelledby="upcoming-title" className="space-y-3">
         <h2 id="upcoming-title" className="text-lg font-bold">
