@@ -48,7 +48,7 @@ export function SubjectForm({ editing, today, onSave, onCancelEdit }: Props) {
       return setError("عدد الدروس يجب أن يكون رقماً بين 1 و 500.");
     if (!Number.isInteger(dayCount) || dayCount < 1 || dayCount > 365)
       return setError("الأيام المتبقية يجب أن تكون رقماً بين 1 و 365.");
-    onSave({ name: cleanName, lessons: lessonCount, days: dayCount, difficulty, time }, editing?.id);
+    onSave({ name: cleanName, lessons: lessonCount, days: dayCount, difficulty, time, items: [] }, editing?.id);
     setError("");
     setName("");
     setLessons("");
