@@ -5,6 +5,7 @@ import {
   toISO,
   type DayCounts,
   type Difficulty,
+  type StudyItem,
   type Subject,
 } from "@/lib/planner";
 import { carryOver, dayRecord, type DayRecord, type Exam, type PlanTask } from "@/lib/day-plan";
@@ -23,6 +24,12 @@ export interface Settings {
   adhkarAlerts: boolean;
   city: City | null;
   method: MethodKey;
+  /** Wake-up alarm. */
+  wakeOn: boolean;
+  wakeTime: string;
+  /** Bedtime reminder. */
+  bedOn: boolean;
+  bedTime: string;
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -33,6 +40,10 @@ const DEFAULT_SETTINGS: Settings = {
   adhkarAlerts: true,
   city: null,
   method: "egyptian",
+  wakeOn: false,
+  wakeTime: "06:00",
+  bedOn: false,
+  bedTime: "22:30",
 };
 
 interface Day {
@@ -54,6 +65,8 @@ export interface PlannerState {
   prayers: Record<string, string[]>;
   /** Last plan written by the assistant; kept so it can be read offline. */
   aiPlan: SavedPlan | null;
+  /** Best result in each brain game. */
+  scores: Record<string, number>;
   settings: Settings;
 }
 
@@ -65,6 +78,20 @@ export interface SubjectInput {
   /** Days left before the exam, today included. */
   days: number;
   time: string;
+  /** Named lessons and homework still to study; empty when only a count was given. */
+  items: StudyItem[];
+}
+
+/** Lessons already finished keep their names; new names follow them. */
+function mergeItems(previous: Subject | undefined, remaining: StudyItem[]): StudyItem[] | null {
+  if (remaining.length === 0) return null;
+  const doneCount = previous?.completed ?? 0;
+  const finished = Array.from(
+    { length: doneCount },
+    (_, i): StudyItem =>
+      previous?.items?.[i] ?? { name: `الدرس ${i + 1}`, branch: "", homework: false },
+  );
+  return [...finished, ...remaining];
 }
 
 function freshDay(subjects: Subject[], date: string, done: DayCounts): Day {
@@ -99,6 +126,7 @@ function emptyState(): PlannerState {
     history: {},
     prayers: {},
     aiPlan: null,
+    scores: {},
     settings: DEFAULT_SETTINGS,
   };
 }
@@ -117,6 +145,7 @@ function load(): PlannerState {
       history: parsed.history ?? {},
       prayers: parsed.prayers ?? {},
       aiPlan: parsed.aiPlan ?? null,
+      scores: parsed.scores ?? {},
       settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
     });
   } catch {
@@ -159,31 +188,23 @@ export function usePlanner() {
       update((s) => {
         const deadline = addDays(s.day.date, input.days - 1);
         const existing = editId ? s.subjects.find((x) => x.id === editId) : undefined;
+        const items = mergeItems(existing, input.items);
+        const { items: _old, ...kept } = existing ?? {
+          id: crypto.randomUUID(),
+          completed: 0,
+        };
+        const saved: Subject = {
+          ...kept,
+          name: input.name,
+          difficulty: input.difficulty,
+          deadline,
+          time: input.time,
+          total: items ? items.length : kept.completed + input.lessons,
+          ...(items ? { items } : {}),
+        };
         const subjects = existing
-          ? s.subjects.map((x) =>
-              x.id === existing.id
-                ? {
-                    ...x,
-                    name: input.name,
-                    difficulty: input.difficulty,
-                    deadline,
-                    time: input.time,
-                    total: x.completed + input.lessons,
-                  }
-                : x,
-            )
-          : [
-              ...s.subjects,
-              {
-                id: crypto.randomUUID(),
-                name: input.name,
-                total: input.lessons,
-                completed: 0,
-                difficulty: input.difficulty,
-                deadline,
-                time: input.time,
-              },
-            ];
+          ? s.subjects.map((x) => (x.id === existing.id ? saved : x))
+          : [...s.subjects, saved];
         return { ...s, subjects, day: freshDay(subjects, s.day.date, s.day.done) };
       });
     },
@@ -282,6 +303,18 @@ export function usePlanner() {
     [update],
   );
 
+  /** Keeps a game result when it beats the saved one. */
+  const saveScore = useCallback(
+    (game: string, value: number, better: "high" | "low") => {
+      update((s) => {
+        const best = s.scores[game];
+        const wins = best === undefined || (better === "high" ? value > best : value < best);
+        return wins ? { ...s, scores: { ...s.scores, [game]: value } } : s;
+      });
+    },
+    [update],
+  );
+
   const updateSettings = useCallback(
     (patch: Partial<Settings>) => {
       update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
@@ -314,6 +347,7 @@ export function usePlanner() {
     removeExam,
     togglePrayer,
     saveAiPlan,
+    saveScore,
     updateSettings,
     clearAll,
   };

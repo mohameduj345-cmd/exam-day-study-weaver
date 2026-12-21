@@ -17,6 +17,16 @@ export interface Subject {
   deadline: string;
   /** Time of day (HH:MM) the subject is studied; "" when not set. */
   time: string;
+  /** Named lessons and homework in study order; lesson number n is items[n - 1]. */
+  items?: StudyItem[];
+}
+
+/** One named lesson or homework of a subject. */
+export interface StudyItem {
+  name: string;
+  /** Branch of the subject, such as نحو or بلاغة; "" when not set. */
+  branch: string;
+  homework: boolean;
 }
 
 export interface Task {
@@ -140,6 +150,76 @@ export function buildUpcoming(
 export function dayLoad(counts: DayCounts, subjects: Subject[]): number {
   return subjects.reduce((sum, s) => sum + (counts[s.id] ?? 0) * WEIGHT[s.difficulty], 0);
 }
+
+// ---- the table ----
+
+export interface ScheduleDay {
+  date: string;
+  /** Lesson numbers (1-based) of each subject on this day. */
+  lessons: Record<string, number[]>;
+}
+
+/** The whole distribution: today first, then every following day that has work. */
+export function buildSchedule(
+  subjects: Subject[],
+  today: string,
+  quota: DayCounts,
+  done: DayCounts,
+): ScheduleDay[] {
+  const next: Record<string, number> = {};
+  const take = (counts: DayCounts, date: string): ScheduleDay => {
+    const lessons: Record<string, number[]> = {};
+    for (const s of subjects) {
+      const count = counts[s.id] ?? 0;
+      if (count <= 0) continue;
+      const from = next[s.id] ?? s.completed - (done[s.id] ?? 0) + 1;
+      lessons[s.id] = Array.from({ length: count }, (_, i) => from + i);
+      next[s.id] = from + count;
+    }
+    return { date, lessons };
+  };
+  const days = [take(quota, today)];
+  buildUpcoming(subjects, today, quota, done).forEach((counts, i) => {
+    days.push(take(counts, addDays(today, i + 1)));
+  });
+  return days.filter((d, i) => i === 0 || Object.keys(d.lessons).length > 0);
+}
+
+/** Name of a subject's lesson number n (1-based). */
+export function itemLabel(subject: Subject, n: number): string {
+  const item = subject.items?.[n - 1];
+  if (!item) return `الدرس ${n}`;
+  return item.homework ? `واجب: ${item.name}` : item.name;
+}
+
+export function itemBranch(subject: Subject, n: number): string {
+  return subject.items?.[n - 1]?.branch ?? "";
+}
+
+/** Unfinished lessons counted per branch, in the order the branches first appear. */
+export function branchBacklog(subject: Subject): { branch: string; count: number }[] {
+  const out: { branch: string; count: number }[] = [];
+  for (const item of (subject.items ?? []).slice(subject.completed)) {
+    const branch = item.homework ? "واجبات" : item.branch;
+    if (!branch) continue;
+    const found = out.find((b) => b.branch === branch);
+    if (found) found.count += 1;
+    else out.push({ branch, count: 1 });
+  }
+  return out;
+}
+
+/** Branches usually studied in the user's subjects. */
+export function branchSuggestions(subjectName: string): string[] {
+  const name = subjectName.trim().toLowerCase();
+  if (name.includes("عرب")) return ["نصوص", "قراءة", "نحو", "بلاغة", "أدب", "قصة", "تعبير"];
+  if (name.includes("فيزي")) return ["شرح", "قوانين", "مسائل"];
+  if (name.includes("تاريخ")) return ["شرح", "تواريخ مهمة", "خرائط", "أسئلة"];
+  if (/english|[اإ]نجليز/.test(name)) return ["Vocabulary", "Grammar", "Reading", "Story", "Writing"];
+  return [];
+}
+
+export const SUBJECT_PRESETS = ["عربي", "فيزياء", "تاريخ", "English"];
 
 // ---- Arabic wording ----
 
