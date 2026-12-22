@@ -9,10 +9,28 @@ export interface Sealed {
   data: string;
 }
 
+/** A decoration the user placed on a page; x and y are percentages of the page. */
+export interface Sticker {
+  id: string;
+  emoji: string;
+  x: number;
+  y: number;
+}
+
+/** What the user added to decorate one page. */
+export interface PageDecor {
+  /** Nature scene at the top of the page; "" for none. */
+  scene: string;
+  stickers: Sticker[];
+}
+
+export type Decor = Record<string, PageDecor>;
+
 export interface OpenDiary {
   key: CryptoKey;
   salt: string;
   entries: Entries;
+  decor: Decor;
 }
 
 export const MIN_CODE_LENGTH = 4;
@@ -45,9 +63,13 @@ async function deriveKey(code: string, salt: Uint8Array<ArrayBuffer>): Promise<C
 }
 
 /** Starts a diary (or re-locks one with a new code). */
-export async function createDiary(code: string, entries: Entries = {}): Promise<OpenDiary> {
+export async function createDiary(
+  code: string,
+  entries: Entries = {},
+  decor: Decor = {},
+): Promise<OpenDiary> {
   const saltBytes = crypto.getRandomValues(new Uint8Array(16));
-  return { key: await deriveKey(code, saltBytes), salt: toBase64(saltBytes), entries };
+  return { key: await deriveKey(code, saltBytes), salt: toBase64(saltBytes), entries, decor };
 }
 
 export async function sealDiary(diary: OpenDiary): Promise<Sealed> {
@@ -55,7 +77,7 @@ export async function sealDiary(diary: OpenDiary): Promise<Sealed> {
   const data = await crypto.subtle.encrypt(
     { name: "AES-GCM", iv },
     diary.key,
-    new TextEncoder().encode(JSON.stringify(diary.entries)),
+    new TextEncoder().encode(JSON.stringify({ v: 2, entries: diary.entries, decor: diary.decor })),
   );
   return { salt: diary.salt, iv: toBase64(iv), data: toBase64(new Uint8Array(data)) };
 }
@@ -69,8 +91,15 @@ export async function openDiary(code: string, sealed: Sealed): Promise<OpenDiary
       key,
       fromBase64(sealed.data),
     );
-    const entries = JSON.parse(new TextDecoder().decode(plain)) as Entries;
-    return { key, salt: sealed.salt, entries };
+    const saved = JSON.parse(new TextDecoder().decode(plain)) as
+      | Entries
+      | { v: 2; entries: Entries; decor?: Decor };
+    // Diaries saved before decorations existed hold the entries alone.
+    if (typeof saved["v"] === "number" && typeof saved["entries"] === "object") {
+      const packed = saved as { entries: Entries; decor?: Decor };
+      return { key, salt: sealed.salt, entries: packed.entries, decor: packed.decor ?? {} };
+    }
+    return { key, salt: sealed.salt, entries: saved as Entries, decor: {} };
   } catch {
     return null;
   }

@@ -211,3 +211,117 @@
   );
   background-attachment: local;
 }
+
+/* ---- Heart-surgeon look: monitor grid, heartbeat line, beating heart ---- */
+
+@keyframes ecg-run {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes heart-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.2);
+  }
+  24% {
+    transform: scale(1);
+  }
+  36% {
+    transform: scale(1.12);
+  }
+  50% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse-ring {
+  from {
+    box-shadow: 0 0 0 0 oklch(0.86 0.006 250 / 0.45);
+  }
+  to {
+    box-shadow: 0 0 0 2.2rem oklch(0.86 0.006 250 / 0);
+  }
+}
+
+@keyframes glow-drift {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translate3d(-6%, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(6%, 4%, 0) scale(1.15);
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* The bright pulse that runs along the heartbeat line. */
+@utility ecg-pulse {
+  stroke-dasharray: 150 850;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: ecg-run 3.2s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    stroke-dasharray: none;
+    opacity: 0.6;
+  }
+}
+
+@utility heart-beat {
+  transform-origin: center;
+  animation: heart-beat 1.3s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility pulse-ring {
+  animation: pulse-ring 1.3s ease-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Fine squares of a monitor's paper. */
+@utility monitor-grid {
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Soft silver light moving slowly behind the page. */
+@utility surgery-glow {
+  background-image: radial-gradient(closest-side, oklch(0.86 0.006 250 / 0.13), transparent);
+  animation: glow-drift 9s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A section sliding gently into place when it opens. */
+@utility rise-in {
+  animation: rise-in 0.35s ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
