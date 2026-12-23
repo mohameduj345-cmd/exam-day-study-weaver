@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
+  AlarmClock,
   Bell,
   BookLock,
   BookOpenCheck,
@@ -10,6 +11,7 @@ import {
   ListChecks,
   MoonStar,
   Sparkles,
+  Table2,
   WifiOff,
 } from "lucide-react";
 import {
@@ -25,6 +27,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { AiPlanner } from "@/components/planner/AiPlanner";
+import { AlarmRinger } from "@/components/planner/AlarmRinger";
+import { AlarmView } from "@/components/planner/AlarmView";
+import { ScheduleTable } from "@/components/planner/ScheduleTable";
 import { AlertSettings } from "@/components/planner/AlertSettings";
 import { CalendarView } from "@/components/planner/CalendarView";
 import { Diary } from "@/components/planner/Diary";
@@ -57,6 +62,8 @@ const DESCRIPTION =
 const TABS = [
   { key: "today", label: "اليوم", icon: ListChecks },
   { key: "subjects", label: "المواد", icon: BookOpenCheck },
+  { key: "table", label: "الجدول", icon: Table2 },
+  { key: "alarm", label: "المنبّه", icon: AlarmClock },
   { key: "ai", label: "المساعد", icon: Sparkles },
   { key: "calendar", label: "التقويم", icon: CalendarDays },
   { key: "prayer", label: "الصلاة", icon: MoonStar },
@@ -107,9 +114,9 @@ function Index() {
         aria-label="أقسام حنين"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:static lg:mb-6 lg:rounded-2xl lg:border lg:p-1.5"
       >
-        <ul className="mx-auto grid max-w-xl grid-cols-7 lg:max-w-none lg:gap-1">
+        <ul className="mx-auto flex max-w-xl overflow-x-auto lg:max-w-none lg:gap-1">
           {TABS.map(({ key, label, icon: Icon }) => (
-            <li key={key}>
+            <li key={key} className="w-16 shrink-0 lg:w-auto lg:flex-1">
               <Link
                 to="/"
                 search={key === "today" ? {} : { tab: key }}
@@ -132,7 +139,10 @@ function Index() {
       {!planner.state ? (
         <div className="h-64 animate-pulse rounded-2xl bg-muted" aria-label="جارٍ التحميل" />
       ) : (
-        <Sections planner={planner} state={planner.state} tab={tab} />
+        <>
+          <AlarmRinger settings={planner.state.settings} />
+          <Sections planner={planner} state={planner.state} tab={tab} />
+        </>
       )}
     </div>
   );
@@ -232,6 +242,22 @@ function Sections({ planner, state, tab }: { planner: Planner; state: PlannerSta
             </>
           )}
         </div>
+      </main>
+    );
+  }
+
+  if (tab === "table") {
+    return (
+      <main className="mx-auto max-w-3xl">
+        <ScheduleTable subjects={subjects} day={day} />
+      </main>
+    );
+  }
+
+  if (tab === "alarm") {
+    return (
+      <main>
+        <AlarmView settings={settings} onSettings={planner.updateSettings} />
       </main>
     );
   }
