@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   DIFFICULTY_LABEL,
+  branchBacklog,
   daysLabel,
   daysLeft,
   lessonsLabel,
@@ -92,6 +93,15 @@ export function SubjectList({ subjects, today, onEdit, onRemove }: Props) {
                   </Button>
                 </div>
               </div>
+              {branchBacklog(subject).length > 0 && (
+                <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label={`فروع ${subject.name} المتراكمة`}>
+                  {branchBacklog(subject).map((b) => (
+                    <li key={b.branch} className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">
+                      {b.branch} · {b.count}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <div
                 className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted"
                 role="progressbar"

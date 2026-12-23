@@ -6,6 +6,7 @@ import {
   buildUpcoming,
   dayLoad,
   fromISO,
+  itemLabel,
   lessonsLabel,
   type DayCounts,
   type Subject,
@@ -99,17 +100,17 @@ export function PlanView({ subjects, day, onSetDone, afterToday }: Props) {
                           key={i}
                           type="button"
                           aria-pressed={isDone}
-                          aria-label={`${s.name}: الدرس ${first + i}`}
+                          aria-label={`${s.name}: ${itemLabel(s, first + i)}`}
                           onClick={() => onSetDone(s.id, isDone ? i : i + 1)}
                           className={cn(
-                            "inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-gold focus-visible:outline-hidden",
+                            "inline-flex h-11 max-w-full cursor-pointer items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-gold focus-visible:outline-hidden",
                             isDone
                               ? "border-gold bg-gold text-foreground"
                               : "border-primary-foreground/35 hover:bg-primary-foreground/10",
                           )}
                         >
                           {isDone && <Check className="size-4" />}
-                          الدرس {first + i}
+                          <span className="truncate">{itemLabel(s, first + i)}</span>
                         </button>
                       );
                     })}
@@ -166,10 +167,14 @@ export function PlanView({ subjects, day, onSetDone, afterToday }: Props) {
                       const from = nextLesson[s.id] ?? 1;
                       nextLesson[s.id] = from + count;
                       return (
-                        <li key={s.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-sm">
+                        <li key={s.id} className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-baseline gap-2 text-sm">
                           <span className={cn("size-2 rounded-full", DIFFICULTY_DOT[s.difficulty])} />
-                          <span className="truncate font-medium">{s.name}</span>
-                          <span className="text-muted-foreground">{rangeLabel(from, count)}</span>
+                          <span className="font-medium">{s.name}</span>
+                          <span className="text-end text-muted-foreground">
+                            {s.items
+                              ? Array.from({ length: count }, (_, i) => itemLabel(s, from + i)).join("، ")
+                              : rangeLabel(from, count)}
+                          </span>
                         </li>
                       );
                     })}
