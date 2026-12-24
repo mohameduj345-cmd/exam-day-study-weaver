@@ -19,6 +19,7 @@
     "cross-spawn": "7.1.2"
   },
   "dependencies": {
+    "@fontsource/amiri-quran": "^5.3.1",
     "@fontsource/aref-ruqaa": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@hookform/resolvers": "^5.2.2",

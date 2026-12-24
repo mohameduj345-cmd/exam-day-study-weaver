@@ -1,0 +1,17 @@
+// Generated from the quran-json package (text of The Noble Qur'an Encyclopedia, quranenc.com).
+// The text itself is the static file public/quran.json, loaded in the browser only.
+
+/** Names of the 114 surahs in order. */
+export const SURAH_NAMES: string[] = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "ابراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبإ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الانسان", "المرسلات", "النبإ", "النازعات", "عبس", "التكوير", "الإنفطار", "المطففين", "الإنشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
+
+/** Number of verses in each surah. */
+export const SURAH_VERSES: number[] = [7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
+
+/** Surahs revealed in Makkah. */
+export const MECCAN: boolean[] = [true, false, false, false, false, true, true, false, false, true, true, true, false, true, true, true, true, true, true, true, true, false, true, false, true, true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, true, true, true, true, true, false, true, false, false, false, false, false, false, false, false, false, false, true, true, true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, true, true, true, true, true, true, true, true, true, true, false, true, true, true, true];
+
+/**
+ * The Quran cut into 35 readings of near-equal length, each ending at a verse end:
+ * [first surah, first verse, last surah, last verse]. Five a day finish it in a week.
+ */
+export const PORTIONS: [number, number, number, number][] = [[1, 1, 2, 124], [2, 125, 2, 227], [2, 228, 3, 26], [3, 27, 3, 154], [3, 155, 4, 58], [4, 59, 4, 166], [4, 167, 5, 81], [5, 82, 6, 81], [6, 82, 7, 37], [7, 38, 7, 165], [7, 166, 9, 17], [9, 18, 9, 124], [9, 125, 11, 20], [11, 21, 12, 44], [12, 45, 14, 19], [14, 20, 16, 76], [16, 77, 17, 101], [17, 102, 19, 57], [19, 58, 21, 49], [21, 50, 23, 33], [23, 34, 25, 10], [25, 11, 27, 15], [27, 16, 28, 79], [28, 80, 31, 18], [31, 19, 34, 14], [34, 15, 37, 23], [37, 24, 39, 46], [39, 47, 41, 43], [41, 44, 45, 2], [45, 3, 48, 29], [49, 1, 55, 23], [55, 24, 59, 24], [60, 1, 68, 30], [68, 31, 78, 14], [78, 15, 114, 6]];
