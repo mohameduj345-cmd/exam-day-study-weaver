@@ -11,6 +11,7 @@ import {
 import { carryOver, dayRecord, type DayRecord, type Exam, type PlanTask } from "@/lib/day-plan";
 import type { SavedPlan } from "@/lib/ai-plan";
 import type { City, MethodKey } from "@/lib/prayer";
+import type { ExtraAlarm } from "@/lib/alarm";
 
 // The key keeps its first name so plans saved before the rename still open.
 const STORAGE_KEY = "lahheq:v1";
@@ -30,6 +31,8 @@ export interface Settings {
   /** Bedtime reminder. */
   bedOn: boolean;
   bedTime: string;
+  /** Other alarms the user added. */
+  alarms: ExtraAlarm[];
 }
 
 const DEFAULT_SETTINGS: Settings = {
@@ -44,6 +47,7 @@ const DEFAULT_SETTINGS: Settings = {
   wakeTime: "06:00",
   bedOn: false,
   bedTime: "22:30",
+  alarms: [],
 };
 
 interface Day {

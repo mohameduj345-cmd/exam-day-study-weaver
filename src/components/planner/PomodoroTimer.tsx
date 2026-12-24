@@ -4,8 +4,8 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toISO } from "@/lib/planner";
 import {
+  DEFAULT_POMODORO,
   PHASE_LABEL,
-  SESSIONS_BEFORE_LONG_BREAK,
   formatClock,
   nextPhase,
   phaseMinutes,
@@ -14,6 +14,9 @@ import {
 
 const STORAGE_KEY = "lahheq:pomodoro:v1";
 const FOCUS_OPTIONS = [25, 50];
+const SESSIONS_BEFORE_LONG_BREAK = DEFAULT_POMODORO.every;
+/** Breaks follow the focus length: a fifth of it, and three fifths for the long one. */
+const configFor = (focus: number) => ({ ...DEFAULT_POMODORO, focus, short: focus / 5, long: (focus / 5) * 3 });
 const RADIUS = 86;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
@@ -86,7 +89,7 @@ export function PomodoroTimer() {
   const goTo = useCallback((next: Phase, minutes: number) => {
     setRunning(false);
     setPhase(next);
-    setRemaining(phaseMinutes(next, minutes) * 60);
+    setRemaining(phaseMinutes(next, configFor(minutes)) * 60);
   }, []);
 
   const finish = useCallback(
@@ -126,7 +129,7 @@ export function PomodoroTimer() {
     goTo("focus", minutes);
   }
 
-  const total = phaseMinutes(phase, focusMinutes) * 60;
+  const total = phaseMinutes(phase, configFor(focusMinutes)) * 60;
   const progress = 1 - remaining / total;
   const inCycle = sessions % SESSIONS_BEFORE_LONG_BREAK;
   const filled = sessions > 0 && inCycle === 0 && phase !== "focus" ? SESSIONS_BEFORE_LONG_BREAK : inCycle;

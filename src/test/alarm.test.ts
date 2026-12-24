@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { emptyLog, markRung, nextAlarm, sleepMinutes, snoozed, type AlarmSettings } from "@/lib/alarm";
 
-const settings: AlarmSettings = { wakeOn: true, wakeTime: "06:00", bedOn: true, bedTime: "22:30" };
+const settings: AlarmSettings = { wakeOn: true, wakeTime: "06:00", bedOn: true, bedTime: "22:30", alarms: [] };
 const log = emptyLog("2026-12-22");
 
 describe("wake-up alarm", () => {
