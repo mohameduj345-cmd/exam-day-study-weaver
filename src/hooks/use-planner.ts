@@ -12,6 +12,8 @@ import { carryOver, dayRecord, type DayRecord, type Exam, type PlanTask } from "
 import type { SavedPlan } from "@/lib/ai-plan";
 import type { City, MethodKey } from "@/lib/prayer";
 import type { ExtraAlarm } from "@/lib/alarm";
+import { trimLog, type Habit, type HabitLog } from "@/lib/habits";
+import { DEFAULT_POMODORO, type PomodoroConfig } from "@/lib/pomodoro";
 
 // The key keeps its first name so plans saved before the rename still open.
 const STORAGE_KEY = "lahheq:v1";
@@ -71,6 +73,12 @@ export interface PlannerState {
   aiPlan: SavedPlan | null;
   /** Best result in each brain game. */
   scores: Record<string, number>;
+  /** The user's own daily routine and the days each part of it was done. */
+  habits: Habit[];
+  habitLog: HabitLog;
+  /** Quran readings ticked, per day, by the prayer they follow. */
+  wird: Record<string, string[]>;
+  pomodoro: PomodoroConfig;
   settings: Settings;
 }
 
@@ -131,6 +139,10 @@ function emptyState(): PlannerState {
     prayers: {},
     aiPlan: null,
     scores: {},
+    habits: [],
+    habitLog: {},
+    wird: {},
+    pomodoro: DEFAULT_POMODORO,
     settings: DEFAULT_SETTINGS,
   };
 }
@@ -150,6 +162,10 @@ function load(): PlannerState {
       prayers: parsed.prayers ?? {},
       aiPlan: parsed.aiPlan ?? null,
       scores: parsed.scores ?? {},
+      habits: parsed.habits ?? [],
+      habitLog: parsed.habitLog ?? {},
+      wird: parsed.wird ?? {},
+      pomodoro: { ...DEFAULT_POMODORO, ...parsed.pomodoro },
       settings: { ...DEFAULT_SETTINGS, ...parsed.settings },
     });
   } catch {
@@ -319,6 +335,41 @@ export function usePlanner() {
     [update],
   );
 
+  const addHabit = useCallback(
+    (title: string, time: string) => {
+      update((s) => ({ ...s, habits: [...s.habits, { id: crypto.randomUUID(), title, time }] }));
+    },
+    [update],
+  );
+
+  const removeHabit = useCallback(
+    (id: string) => {
+      update((s) => ({ ...s, habits: s.habits.filter((h) => h.id !== id) }));
+    },
+    [update],
+  );
+
+  /** Ticks an entry of a per-day list (habits done, readings read) on or off for today. */
+  const toggleToday = useCallback(
+    (list: "habitLog" | "wird", key: string) => {
+      update((s) => {
+        const today = s[list][s.day.date] ?? [];
+        const next = today.includes(key) ? today.filter((k) => k !== key) : [...today, key];
+        return { ...s, [list]: trimLog({ ...s[list], [s.day.date]: next }, s.day.date) };
+      });
+    },
+    [update],
+  );
+  const toggleHabit = useCallback((id: string) => toggleToday("habitLog", id), [toggleToday]);
+  const toggleWird = useCallback((prayer: string) => toggleToday("wird", prayer), [toggleToday]);
+
+  const updatePomodoro = useCallback(
+    (patch: Partial<PomodoroConfig>) => {
+      update((s) => ({ ...s, pomodoro: { ...s.pomodoro, ...patch } }));
+    },
+    [update],
+  );
+
   const updateSettings = useCallback(
     (patch: Partial<Settings>) => {
       update((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
@@ -352,6 +403,11 @@ export function usePlanner() {
     togglePrayer,
     saveAiPlan,
     saveScore,
+    addHabit,
+    removeHabit,
+    toggleHabit,
+    toggleWird,
+    updatePomodoro,
     updateSettings,
     clearAll,
   };

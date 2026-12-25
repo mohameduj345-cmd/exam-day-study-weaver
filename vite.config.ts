@@ -28,7 +28,9 @@ export default defineConfig({
         manifest: false,
         workbox: {
           navigateFallback: null,
-          globPatterns: ["**/*.{js,css,woff2,svg,png,ico,webmanifest}"],
+          // The Quran text is one large file; it must be saved with the app to be read offline.
+          globPatterns: ["**/*.{js,css,woff2,svg,png,ico,webmanifest,json}"],
+          maximumFileSizeToCacheInBytes: 4_000_000,
           runtimeCaching: [
             {
               urlPattern: ({ request, url }) =>

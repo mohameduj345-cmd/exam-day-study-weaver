@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_POMODORO, clampSetting, formatClock, nextPhase, phaseMinutes } from "@/lib/pomodoro";
+import {
+  DEFAULT_POMODORO,
+  clampSetting,
+  endAfterAway,
+  formatClock,
+  nextPhase,
+  phaseMinutes,
+} from "@/lib/pomodoro";
 
 describe("pomodoro sessions", () => {
   it("starts with 25 minutes of focus, 5 of break and 15 of long break", () => {
@@ -41,5 +48,13 @@ describe("pomodoro sessions", () => {
   it("shows the remaining time as minutes and seconds", () => {
     expect(formatClock(25 * 60)).toBe("25:00");
     expect(formatClock(61.2)).toBe("01:02");
+  });
+});
+
+describe("focus lock", () => {
+  it("does not count the time spent outside the app", () => {
+    // Left for 90 seconds: the session ends 90 seconds later.
+    expect(endAfterAway(1_000_000, 400_000, 490_000)).toBe(1_090_000);
+    expect(endAfterAway(1_000_000, 400_000, 400_000)).toBe(1_000_000);
   });
 });

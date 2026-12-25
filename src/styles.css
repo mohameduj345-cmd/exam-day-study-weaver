@@ -15,6 +15,7 @@
 @import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
 @import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
 @import "@fontsource/aref-ruqaa/arabic-700.css";
+@import "@fontsource/amiri-quran/arabic-400.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -41,6 +42,7 @@
 @theme inline {
   --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-display: "Aref Ruqaa", "IBM Plex Sans Arabic", serif;
+  --font-quran: "Amiri Quran", "Aref Ruqaa", serif;
   --color-easy: var(--easy);
   --color-easy-soft: var(--easy-soft);
   --color-medium: var(--medium);
@@ -321,6 +323,73 @@
 /* A section sliding gently into place when it opens. */
 @utility rise-in {
   animation: rise-in 0.35s ease-out both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+
+@keyframes scan-move {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(520%);
+  }
+}
+
+@keyframes flat-line {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Decorations that sway gently, such as diary stickers. */
+@utility float-slow {
+  animation: float-y 3.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* A band of light sweeping across a monitor card. */
+@utility monitor-scan {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 22%;
+    pointer-events: none;
+    background-image: linear-gradient(90deg, transparent, oklch(0.86 0.006 250 / 0.09), transparent);
+    animation: scan-move 5.5s linear infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+/* The small light of a device that is switched on. */
+@utility led-blink {
+  animation: flat-line 1.6s ease-in-out infinite;
   @media (prefers-reduced-motion: reduce) {
     animation: none;
   }

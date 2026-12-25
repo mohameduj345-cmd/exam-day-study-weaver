@@ -49,7 +49,10 @@ export async function registerAppServiceWorker(): Promise<void> {
     try {
       const cache = await caches.open(`workbox-runtime-${registration.scope}`);
       const path = window.location.pathname;
-      if (!(await cache.match(path))) await cache.add(path);
+      // The home page is saved too, so the installed app opens offline from its icon.
+      for (const page of new Set([path, "/"])) {
+        if (!(await cache.match(page))) await cache.add(page);
+      }
     } catch {
       // The page is cached on the next visit instead.
     }

@@ -55,6 +55,11 @@ export function nextPhase(current: Phase, focusDone: number, every = 4): Phase {
   return focusDone > 0 && focusDone % every === 0 ? "long" : "break";
 }
 
+/** A locked session does not count time spent outside the app: the end moves by the time away. */
+export function endAfterAway(endsAt: number, leftAt: number, backAt: number): number {
+  return endsAt + Math.max(0, backAt - leftAt);
+}
+
 export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.ceil(totalSeconds));
   return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
