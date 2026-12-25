@@ -34,7 +34,7 @@ import { AlertSettings } from "@/components/planner/AlertSettings";
 import { CalendarView } from "@/components/planner/CalendarView";
 import { Diary } from "@/components/planner/Diary";
 import { PlanView } from "@/components/planner/PlanView";
-import { PomodoroTimer } from "@/components/planner/PomodoroTimer";
+import { PomodoroView } from "@/components/planner/PomodoroView";
 import { PrayerView } from "@/components/planner/PrayerView";
 import { SubjectForm } from "@/components/planner/SubjectForm";
 import { SubjectList } from "@/components/planner/SubjectList";
@@ -346,7 +346,7 @@ function Sections({ planner, state, tab }: { planner: Planner; state: PlannerSta
         onToggle={planner.toggleTask}
         onRemove={planner.removeTask}
       />
-      <PomodoroTimer />
+      <PomodoroView config={state.pomodoro} onConfig={planner.updatePomodoro} />
     </>
   );
 
